@@ -2,7 +2,7 @@
 
 ## Step 1: Determine broker type
 
-Run `aws kafka describe-cluster-v2 --cluster-arn <arn>`. If instance type starts with `express.`, skip all EBS-related checks — Express has no customer-managed EBS.
+Run `aws kafka describe-cluster-v2 --cluster-arn <arn>`. If instance type starts with `express.`, skip all EBS-related checks — Express has no customer-managed EBS. If it contains `-express.`, the cluster is in mixed mode during an in-place upgrade: apply EBS checks only to brokers whose `list-nodes` `BrokerNodeType` is `STANDARD`.
 
 ## Step 2: Check CPU and request handler utilization
 
@@ -102,3 +102,9 @@ Check the [MSK Express broker quotas](https://docs.aws.amazon.com/msk/latest/dev
 - Add more brokers — Express clusters with Intelligent Rebalancing enabled will automatically redistribute partitions. If Intelligent Rebalancing is disabled, manually rebalance (limit to 20 partitions per reassignment call).
 - Spread consumers across all AZs to balance egress load
 - Reduce consumer group count if egress is the bottleneck (each consumer group multiplies egress)
+
+## References
+
+- [MSK Client Best Practices](https://docs.aws.amazon.com/msk/latest/developerguide/bestpractices-kafka-client.html)
+- [MSK Best Practices - Standard](https://docs.aws.amazon.com/msk/latest/developerguide/bestpractices.html)
+- [MSK Best Practices - Express](https://docs.aws.amazon.com/msk/latest/developerguide/bestpractices-express.html)

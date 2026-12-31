@@ -1,0 +1,122 @@
+{
+  "phase": "design",
+  "design_source": "live",
+  "timestamp": "2026-08-01T10:15:00Z",
+  "migration_id": "0801-nonweb",
+  "metadata": {
+    "total_services": 3,
+    "total_apps_migrated": 1,
+    "fir_workloads_detected": [],
+    "fir_generation_note": "No Fir workloads detected; all Cedar generation."
+  },
+  "services": [
+    {
+      "service_id": "eb:acme-jobs:web",
+      "source_resource_id": "formation:acme-jobs:web",
+      "heroku_app": "acme-jobs",
+      "aws_service": "Elastic Beanstalk",
+      "confidence": "deterministic",
+      "aws_config": {
+        "region": "us-east-1",
+        "platform": "Docker running on 64bit Amazon Linux 2023",
+        "instance_type": "t3.micro",
+        "cpu_architecture": "x86_64",
+        "environment_type": "LoadBalanced",
+        "tier": "WebServer",
+        "min_instances": 1,
+        "max_instances": 2,
+        "process_type": "web",
+        "deployment_policy": "Rolling"
+      }
+    },
+    {
+      "service_id": "fargate:acme-jobs:worker",
+      "source_resource_id": "formation:acme-jobs:worker",
+      "heroku_app": "acme-jobs",
+      "aws_service": "Fargate",
+      "confidence": "deterministic",
+      "aws_config": {
+        "region": "us-east-1",
+        "task_cpu": 256,
+        "task_memory": 512,
+        "cpu_architecture": "X86_64",
+        "desired_count": 2,
+        "container_image": "placeholder:acme-jobs-worker",
+        "process_type": "worker",
+        "load_balancer": false
+      }
+    },
+    {
+      "service_id": "fargate:acme-jobs:mailer",
+      "source_resource_id": "formation:acme-jobs:mailer",
+      "heroku_app": "acme-jobs",
+      "aws_service": "Fargate",
+      "confidence": "deterministic",
+      "aws_config": {
+        "region": "us-east-1",
+        "task_cpu": 256,
+        "task_memory": 512,
+        "cpu_architecture": "X86_64",
+        "desired_count": 2,
+        "container_image": "placeholder:acme-jobs-mailer",
+        "process_type": "mailer",
+        "load_balancer": false
+      }
+    }
+  ],
+  "deferred": [],
+  "warnings": [
+    "Heroku formation `acme-jobs:worker` has quantity=2. EB SingleInstance environments cannot preserve horizontal capacity for persistent non-web dynos, so this formation was routed to Fargate. Set quantity=1 or choose manual EB handling only if one worker instance is acceptable.",
+    "Heroku formation `acme-jobs:mailer` has quantity=2. EB SingleInstance environments cannot preserve horizontal capacity for persistent non-web dynos, so this formation was routed to Fargate. Set quantity=1 or choose manual EB handling only if one worker instance is acceptable."
+  ],
+  "vpc_design": {
+    "mode": "new_vpc",
+    "cidr_block": "10.0.0.0/16",
+    "subnets": [
+      {
+        "cidr": "10.0.1.0/24",
+        "az": "a",
+        "type": "public"
+      },
+      {
+        "cidr": "10.0.2.0/24",
+        "az": "b",
+        "type": "public"
+      },
+      {
+        "cidr": "10.0.3.0/24",
+        "az": "a",
+        "type": "private"
+      },
+      {
+        "cidr": "10.0.4.0/24",
+        "az": "b",
+        "type": "private"
+      }
+    ],
+    "route_table": {
+      "destination": "0.0.0.0/0",
+      "target": "internet_gateway"
+    },
+    "internet_gateway": true,
+    "security_groups": [
+      {
+        "name": "heroku-migrated-app-sg",
+        "inbound_rules": [
+          {
+            "port": 443,
+            "protocol": "tcp",
+            "cidr": "0.0.0.0/0"
+          }
+        ],
+        "outbound_rules": [
+          {
+            "port": 0,
+            "protocol": "-1",
+            "cidr": "0.0.0.0/0"
+          }
+        ]
+      }
+    ]
+  }
+}
